@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Rubik's Cube Solver</title>
+    <link rel="stylesheet" href="/src/style.css">
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Left: 3D Cube Canvas + Playback & Speed Controls -->
+        <section class="card canvas-card">
+            <div class="card-top">
+                <div>
+                    <h1>3D Rubik's Cube Solver</h1>
+                    <p class="sub">C++ Layer-by-Layer (WASM) + Three.js</p>
+                </div>
+                <div class="top-actions">
+                    <button id="btnSolve" class="btn secondary">Solve</button>
+                    <button id="btnScrambleSolve" class="btn accent">Scramble &amp; Solve</button>
+                    <button id="btnReset" class="btn ghost">Reset</button>
+                </div>
+            </div>
+
+            <div class="status-bar">
+                <span id="stageBadge" class="badge">Stage: Ready</span>
+                <span id="scrambleText" class="mono muted">Scramble: —</span>
+            </div>
+
+            <div id="viewportContainer" class="viewport"><button id="btnFullscreen" title="Enter fullscreen">⛶</button></div>
+
+            <!-- Progress Tracker -->
+            <div class="progress-section">
+                <div class="progress-labels">
+                    <span id="progressCounter">0 / 0 moves completed</span>
+                    <span id="progressPct">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="progressBarFill" class="progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <!-- Playback Controls -->
+            <div class="playback-row">
+                <button id="btnPlay" class="btn accent" disabled>Play</button>
+                <button id="btnPause" class="btn secondary" disabled>Pause</button>
+                <button id="btnResume" class="btn secondary" disabled>Resume</button>
+                <button id="btnPrev" class="btn ghost" disabled>Prev Move</button>
+                <button id="btnNext" class="btn ghost" disabled>Next Move</button>
+                <button id="btnRestart" class="btn ghost" disabled>Restart</button>
+            </div>
+
+            <!-- Speed Slider + Presets -->
+            <div class="speed-section">
+                <div class="speed-header">
+                    <label for="speedSlider">Speed: <strong id="speedLabel">1.0x</strong></label>
+                    <div class="presets">
+                        <button type="button" class="preset" data-speed="0.5">0.5x</button>
+                        <button type="button" class="preset active" data-speed="1">1x</button>
+                        <button type="button" class="preset" data-speed="2">2x</button>
+                        <button type="button" class="preset" data-speed="4">4x</button>
+                    </div>
+                </div>
+                <input id="speedSlider" type="range" min="0.25" max="6" step="0.25" value="1">
+            </div>
+        </section>
+
+        <!-- Right: Move Inspector, Stages, Stats & Full Move Sequence -->
+        <aside class="side-column">
+            <section class="card">
+                <h2>Move Inspector</h2>
+                <div class="inspector-grid">
+                    <div class="box">
+                        <span class="caption">Current Move</span>
+                        <strong id="currentMoveVal" class="mono cur">—</strong>
+                    </div>
+                    <div class="box">
+                        <span class="caption">Next Move</span>
+                        <strong id="nextMoveVal" class="mono nxt">—</strong>
+                    </div>
+                </div>
+                <p id="moveMeaning" class="meaning-box">
+                    Click <strong>Scramble &amp; Solve</strong> or press keys (<code>r</code>, <code>u</code>, <code>s</code>, <code>x</code>, <code>0</code>).
+                </p>
+            </section>
+
+            <section class="card">
+                <h2>Solving Stages</h2>
+                <ul id="stageList" class="stages">
+                    <li data-stage="White Cross"><span class="dot"></span>White Cross</li>
+                    <li data-stage="First Layer"><span class="dot"></span>First Layer</li>
+                    <li data-stage="Middle Layer"><span class="dot"></span>Middle Layer</li>
+                    <li data-stage="Last Layer"><span class="dot"></span>Last Layer</li>
+                </ul>
+            </section>
+
+            <section class="card">
+                <h2>Solve Statistics</h2>
+                <div class="stats-grid">
+                    <div class="box">
+                        <span class="caption">Total Moves</span>
+                        <strong id="statMoves">0</strong>
+                    </div>
+                    <div class="box">
+                        <span class="caption">Total Time</span>
+                        <strong id="statTotalTime">0.00s</strong>
+                    </div>
+                    <div class="box">
+                        <span class="caption">Avg / Move</span>
+                        <strong id="statAvgTime">0 ms</strong>
+                    </div>
+                    <div class="box">
+                        <span class="caption">Fastest Move</span>
+                        <strong id="statFastest">—</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Move Sequence</h2>
+                <div id="moveSequenceList" class="move-list">
+                    <span class="muted">No solution generated yet.</span>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,22 @@
+# Node dependencies & logs
+node_modules/
+npm-debug.log*
+
+# Compiled C++ outputs
+rubiks_cube.exe
+*.exe
+*.o
+*.obj
+*.out
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Local environment & editor/OS files
+.env
+.vscode/
+.DS_Store
+Thumbs.db
