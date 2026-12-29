@@ -1,1 +1,1 @@
-# 3D-Rubik-s-Cube-Solver
+# 3D Rubik's Cube Solver
