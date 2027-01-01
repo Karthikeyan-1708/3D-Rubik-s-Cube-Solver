@@ -392,3 +392,13 @@ void Cube::debugCorners() const {
              << endl;
     }
 }
+
+bool Cube::setStateString(const std::string& state) {
+    if (state.size() != 54) return false;
+    for (int i = 0; i < 54; i++) {
+        char c = static_cast<char>(std::toupper(static_cast<unsigned char>(state[i])));
+        if (!isValidColor(c)) return false;
+        cube[i / 9][i % 9] = c;
+    }
+    return true;
+}

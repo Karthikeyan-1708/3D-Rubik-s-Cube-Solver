@@ -50,6 +50,53 @@ namespace {
     }
 }
 
+bool hasValidColorCounts(const std::string& s) {
+    if (s.size() != 54) return false;
+    int counts[256] = {0};
+    for (unsigned char c : s) counts[c]++;
+    return counts['W'] == 9 && counts['Y'] == 9 && counts['G'] == 9 &&
+           counts['B'] == 9 && counts['O'] == 9 && counts['R'] == 9;
+}
+
+std::string buildSolvePlanJson(Cube& workCube) {
+    std::vector<StageMoveEntry> plan;
+
+    CrossSolver crossSolver(workCube);
+    crossSolver.solveCross();
+    appendMoves(plan, crossSolver.getMovesString(), "White Cross");
+
+    CornerSolver cornerSolver(workCube);
+    cornerSolver.solveDownCorners();
+    appendMoves(plan, cornerSolver.getMovesString(), "First Layer");
+
+    MiddleLayerSolver midSolver(workCube);
+    midSolver.solveMiddleLayer();
+    appendMoves(plan, midSolver.getMovesString(), "Middle Layer");
+
+    TopCrossSolver topCrossSolver(workCube);
+    topCrossSolver.solveTopCross();
+    appendMoves(plan, topCrossSolver.getMovesString(), "Last Layer");
+
+    TopCornerSolver topCornerSolver(workCube);
+    topCornerSolver.solveTopCorners();
+    appendMoves(plan, topCornerSolver.getMovesString(), "Last Layer");
+
+    std::ostringstream oss;
+    oss << "{\"totalMoves\":" << plan.size()
+        << ",\"finalState\":\"" << jsonEscape(workCube.getStateString()) << "\""
+        << ",\"steps\":[";
+
+    for (size_t i = 0; i < plan.size(); ++i) {
+        if (i > 0) oss << ",";
+        oss << "{\"index\":" << i
+            << ",\"move\":\"" << jsonEscape(plan[i].move) << "\""
+            << ",\"stage\":\"" << jsonEscape(plan[i].stage) << "\"}";
+    }
+
+    oss << "]}";
+    return oss.str();
+}
+
 extern "C" {
 
     EMSCRIPTEN_KEEPALIVE
@@ -167,8 +214,33 @@ extern "C" {
         }
 
         oss << "]}";
-        g_plan_json_buffer = oss.str();
+        g_plan_json_buffer = buildSolvePlanJson(workCube);
         return g_plan_json_buffer.c_str();
     }
-    
+
+    EMSCRIPTEN_KEEPALIVE
+    bool set_cube_state(const char* statePtr) {
+        if (statePtr == nullptr) return false;
+        std::string state(statePtr);
+        if (!hasValidColorCounts(state)) return false;
+        return g_cube.setStateString(state);
+    }
+
+    EMSCRIPTEN_KEEPALIVE
+    const char* solve_state_json(const char* statePtr) {
+        if (statePtr == nullptr) {
+            g_plan_json_buffer = "{\"totalMoves\":0,\"steps\":[]}";
+            return g_plan_json_buffer.c_str();
+        }
+
+        std::string state(statePtr);
+        Cube workCube;
+        if (!hasValidColorCounts(state) || !workCube.setStateString(state)) {
+            g_plan_json_buffer = "{\"totalMoves\":0,\"steps\":[]}";
+            return g_plan_json_buffer.c_str();
+        }
+
+        g_plan_json_buffer = buildSolvePlanJson(workCube);
+        return g_plan_json_buffer.c_str();
+    }    
 }

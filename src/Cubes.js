@@ -1,5 +1,23 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const COLOR_HEX = {
+    W: 0xffffff,
+    Y: 0xbaab19,
+    G: 0x009b48,
+    B: 0x0051ba,
+    O: 0xff8000,
+    R: 0xc41e3a
+};
+
+// Matches Cube::getStateString() order: U(0), D(1), F(2), B(3), L(4), R(5)
+const FACE_SLOTS = [
+    { face: 0, dir: [0, 1, 0],  idx: (x, y, z) => (x + 1) + (z + 1) * 3 },
+    { face: 1, dir: [0, -1, 0], idx: (x, y, z) => (x + 1) + (2 - z) * 3 },
+    { face: 2, dir: [0, 0, 1],  idx: (x, y, z) => (x + 1) + (1 - y) * 3 },
+    { face: 3, dir: [0, 0, -1], idx: (x, y, z) => (1 - x) + (1 - y) * 3 },
+    { face: 4, dir: [-1, 0, 0], idx: (x, y, z) => (z + 1) + (1 - y) * 3 },
+    { face: 5, dir: [1, 0, 0],  idx: (x, y, z) => (2 - z) + (1 - y) * 3 }
+];
 
 export default class Cubes {
     constructor(scene) {
@@ -194,5 +212,32 @@ export default class Cubes {
         this.cubies = [];
         this.isTurning = false;
         this.createCube();
+    }
+    setStateColors(state) {
+    if (!state || state.length !== 54) return;
+    this.resetCube();
+
+    const normal = new THREE.Vector3();
+    for (const cubie of this.cubies) {
+        const { x, y, z } = cubie.userData.gridPosition;
+        for (const child of cubie.children) {
+            if (child.geometry?.type !== "ExtrudeGeometry") continue;
+
+            normal.set(0, 0, 1).applyQuaternion(child.quaternion);
+            const dx = Math.round(normal.x);
+            const dy = Math.round(normal.y);
+            const dz = Math.round(normal.z);
+
+            const slot = FACE_SLOTS.find(
+                (s) => s.dir[0] === dx && s.dir[1] === dy && s.dir[2] === dz
+            );
+            if (!slot) continue;
+
+            const ch = state[slot.face * 9 + slot.idx(x, y, z)];
+            if (COLOR_HEX[ch] !== undefined) {
+                child.material.color.setHex(COLOR_HEX[ch]);
+            }
+        }
+    }
     }
 }

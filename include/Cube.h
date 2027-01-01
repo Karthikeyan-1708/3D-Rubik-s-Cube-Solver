@@ -38,6 +38,7 @@ public:
     bool isDownCornerSolved(int dCornerIdx) const;
     CornerLocation findCorner(const Corner corners[8], char c1, char c2, char c3) const;
     void debugCorners() const;
+    bool setStateString(const std::string& state);
 };
 
 #endif // CUBE_H

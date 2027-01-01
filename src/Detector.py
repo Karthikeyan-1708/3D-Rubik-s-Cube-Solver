@@ -71,6 +71,7 @@ def classify_hsv_patch(hsv_patch):
 # FIXED SQUARE
 
 def detect_stickers(frame):
+    frame = cv2.flip(frame, 1)  # 1 = horizontal mirror
 
     height, width = frame.shape[:2]
 

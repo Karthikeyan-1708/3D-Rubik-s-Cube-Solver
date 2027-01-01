@@ -53,8 +53,76 @@ const solveFullCubeJson = wasm.cwrap(
     'string',
     ['string']
 );
+const setCubeStateWasm = wasm.cwrap('set_cube_state', 'number', ['string']);
+const solveStateJson = wasm.cwrap('solve_state_json', 'string', ['string']);
+
 // Track moves typed via keyboard since last reset/solve
 let manualScrambleTokens = [];
+
+const FACES = ["U", "D", "F", "B", "L", "R"];
+const scannedFaces = { U: "", D: "", F: "", B: "", L: "", R: "" };
+let faceIdx = 0;
+
+const scanModal = document.getElementById("scanModal");
+const scanStream = document.getElementById("scanStream");
+const scanTitle = document.getElementById("scanFaceTitle");
+const scanGrid = document.getElementById("scanGrid");
+const btnCapture = document.getElementById("btnCaptureFace");
+const btnApplyScan = document.getElementById("btnApplyScan");
+
+function renderScanGrid() {
+    scanGrid.textContent = FACES.map(f => `${f}:${scannedFaces[f] || "—"}`).join("  ");
+    btnApplyScan.disabled = !FACES.every(f => scannedFaces[f].length === 9);
+}
+
+document.getElementById("btnOpenScan").addEventListener("click", () => {
+    faceIdx = 0;
+    FACES.forEach(f => (scannedFaces[f] = ""));
+    scanTitle.textContent = `Scan Face: ${FACES[0]} (1/6)`;
+    scanStream.src = "http://localhost:5000/frame";
+    scanModal.style.display = "grid";
+    renderScanGrid();
+});
+
+document.getElementById("btnCloseScan").addEventListener("click", () => {
+    scanStream.src = "";
+    scanModal.style.display = "none";
+});
+
+btnCapture.addEventListener("click", async () => {
+    const res = await fetch("http://localhost:5000/capture");
+    const data = await res.json();
+    if (!res.ok) return alert(data.error);
+    scannedFaces[FACES[faceIdx]] = data.stickers.join("");
+    faceIdx = (faceIdx + 1) % 6;
+    scanTitle.textContent = `Scan Face: ${FACES[faceIdx]} (${faceIdx + 1}/6)`;
+    renderScanGrid();
+});
+
+btnApplyScan.addEventListener("click", async () => {
+    const state = FACES.map(f => scannedFaces[f]).join("");
+    const res = await fetch("http://localhost:5000/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ state })
+    });
+    const data = await res.json();
+    if (!data.valid) return alert(data.error);
+
+    solverUI.hooks.enqueue(async () => {
+        clearScrambleHistory();
+        setCubeStateWasm(state);
+        rubik.setStateColors(state);
+        solverUI.steps = [];
+        solverUI.currentIndex = 0;
+        solverUI.completedCount = 0;
+        solverUI.dom.scrambleText.textContent = "Scramble: Scanned (ready to Solve)";
+        solverUI.refreshUI();
+        scanStream.src = "";
+        scanModal.style.display = "none";
+    });
+});
+
 
 function recordScrambleMoves(seqString) {
     const tokens = seqString.trim().split(/\s+/).filter(Boolean);
@@ -189,6 +257,29 @@ const solverUI = new SolverUIController({
     getCurrentScramble: () => manualScrambleTokens.join(" "),
     applyLogicalMove: (move) => applyMoveSeq(move),
     animateMove: (move, durationMs) => animateMove(move, durationMs)
+});
+
+const oldBtnSolve = document.getElementById("btnSolve");
+const btnSolve = oldBtnSolve.cloneNode(true);
+oldBtnSolve.replaceWith(btnSolve);
+solverUI.dom.btnSolve = btnSolve;
+
+btnSolve.addEventListener("click", () => {
+    const isScanned = solverUI.dom.scrambleText.textContent.startsWith("Scramble: Scanned");
+    if (!isScanned) {
+        return solverUI.solveCurrentScramble(manualScrambleTokens.join(" "));
+    }   
+
+    const state = getCubeState();
+    const parsed = JSON.parse(solveStateJson(state));
+    solverUI.steps = parsed.steps || [];
+    solverUI.currentIndex = 0;
+    solverUI.completedCount = 0;
+    solverUI.moveTimesMs = [];
+    solverUI.totalElapsedMs = 0;
+    solverUI.activeRunStart = performance.now();
+    solverUI.renderMoveList();
+    solverUI.play();
 });
 
 // 8. Play a Sequence

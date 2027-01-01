@@ -18,6 +18,7 @@
                     <p class="sub">C++ Layer-by-Layer (WASM) + Three.js</p>
                 </div>
                 <div class="top-actions">
+                    <button id="btnOpenScan" class="btn ghost">Scan Cube</button>
                     <button id="btnSolve" class="btn secondary">Solve</button>
                     <button id="btnScrambleSolve" class="btn accent">Scramble &amp; Solve</button>
                     <button id="btnReset" class="btn ghost">Reset</button>
@@ -125,6 +126,19 @@
                 </div>
             </section>
         </aside>
+    </div>
+
+    <div id="scanModal" style="display:none;position:fixed;inset:0;background:#000a;z-index:50;place-items:center;">
+        <div class="card" style="width:420px;max-width:95vw;">
+            <h2 id="scanFaceTitle">Scan Face: U (1/6)</h2>
+            <img id="scanStream" alt="Camera feed" style="width:100%;border-radius:8px;margin-bottom:10px;">
+            <div id="scanGrid" class="mono" style="margin-bottom:10px;">U: — | D: — | F: — | B: — | L: — | R: —</div>
+            <div class="top-actions">
+            <button id="btnCaptureFace" class="btn accent">Capture Face</button>
+            <button id="btnApplyScan" class="btn secondary" disabled>Verify &amp; Apply</button>
+            <button id="btnCloseScan" class="btn ghost">Close</button>
+            </div>
+        </div>
     </div>
 
     <script type="module" src="/src/main.js"></script>
