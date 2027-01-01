@@ -121,7 +121,7 @@ void MiddleLayerSolver::solveMiddleLayer(){
                     loc=cube.findEdge(edges,c1,c2);
                     if(loc.edgeIndex<0 || loc.edgeIndex>3) break;
                 }
-                if(loc.edgeIndex>=0 || loc.edgeIndex<=3){
+                if(loc.edgeIndex>=0 && loc.edgeIndex<=3){
                     sideFace=edges[loc.edgeIndex].face2;
                     char topColor=cube.getColor(edges[loc.edgeIndex].face1,edges[loc.edgeIndex].pos1);
                     if(sideFace==F) insertFromFront(sideFace,topColor);

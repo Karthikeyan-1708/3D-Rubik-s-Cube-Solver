@@ -277,6 +277,7 @@ void TopCrossSolver::solveTopCross(){
             cout << "WARNING: Top cross edges did not finish aligning within guard limit." << endl;
         }
     }*/
+    
     guard = 0;
     while (countAlignedTopEdges() < 4 && guard++ < 8) {
         // 1. Check if a simple U turn already solves all 4 edges
